@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- The package declares PHP `^8.3`, the oldest PHP of the distributions it serves.
+- The package requires `sentry/sentry` `^4.19`, the first release with the rate limiter
+  API the transport uses. Older 4.x releases resolved before and broke the transport.
+
+### Removed
+
+- Flow 8 support. The package requires Flow 9; Flow 8 installations stay on 1.1.
+
 ### Fixed
 
 - The transport applies the rate limits the Sentry server sends. It handed Guzzle's

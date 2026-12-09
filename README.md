@@ -16,7 +16,8 @@ When logging multiple errors to Sentry in a single request, the default synchron
 
 ## Requirements
 
-- Neos Flow 8.x - 9.x
+- PHP 8.3 or later
+- Neos Flow 9.x
 - PunktDe.Sentry.Neos ^4.0
 - Guzzle HTTP client (typically already available in Flow/Neos)
 
