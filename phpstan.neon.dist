@@ -1,0 +1,15 @@
+# No kleisli/flow-phpstan: every release of it requires neos/flow ^8.0, so it
+# cannot be installed beside Flow 9, which is what the highest dependencies
+# resolve to.
+
+parameters:
+    level: 8
+    paths:
+        - Classes
+        - Tests
+    # The second place the PHP floor is pinned, beside require.php ^8.3 in
+    # composer.json; change both together. CI would not need it, since the lint
+    # job runs on the floor. It is for local runs: the package is developed in
+    # a project's DistributionPackages.local, inside that project's DDEV, on the
+    # project's PHP - and must still be analysed against its own oldest target.
+    phpVersion: 80300

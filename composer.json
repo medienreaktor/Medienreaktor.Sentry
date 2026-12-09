@@ -10,9 +10,42 @@
         "punktde/sentry-neos": "^4.4",
         "sentry/sentry": "^4.19"
     },
+    "require-dev": {
+        "neos/contentgraph-doctrinedbaladapter": "^9.0",
+        "phpstan/phpstan": "^2.2",
+        "phpunit/phpunit": "^11.5",
+        "squizlabs/php_codesniffer": "^4.0"
+    },
     "autoload": {
         "psr-4": {
             "Medienreaktor\\Sentry\\": "Classes/"
         }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Medienreaktor\\Sentry\\Tests\\": "Tests/"
+        }
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-main": "1.2.x-dev"
+        }
+    },
+    "config": {
+        "allow-plugins": {
+            "neos/composer-plugin": true
+        }
+    },
+    "scripts": {
+        "test": "./vendor/bin/phpunit",
+        "lint:composer": "@composer validate --strict --no-check-lock",
+        "lint:phpstan": "@php vendor/bin/phpstan analyse",
+        "lint:phpcs": "./vendor/bin/phpcs --colors",
+        "lint:phpcs:fix": "./vendor/bin/phpcbf --colors",
+        "lint": [
+            "@lint:composer",
+            "@lint:phpcs",
+            "@lint:phpstan"
+        ]
     }
 }

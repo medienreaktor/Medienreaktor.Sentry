@@ -32,7 +32,10 @@ class LazySentryClientAspect
 
         $sentryClient = $joinPoint->getProxy();
         $reflection = new \ReflectionClass($sentryClient);
+        // Lazy objects are PHP 8.4, guarded above; PHPStan analyses against the 8.3 floor
+        /** @phpstan-ignore method.notFound */
         if ($reflection->isUninitializedLazyObject($sentryClient)) {
+            /** @phpstan-ignore method.notFound */
             $reflection->initializeLazyObject($sentryClient);
         }
     }

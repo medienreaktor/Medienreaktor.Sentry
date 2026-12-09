@@ -1,5 +1,10 @@
 # Medienreaktor.Sentry
 
+[![Packagist Version](https://img.shields.io/packagist/v/medienreaktor/sentry)](https://packagist.org/packages/medienreaktor/sentry)
+[![PHP Version Support](https://img.shields.io/packagist/dependency-v/medienreaktor/sentry/php)](https://www.php.net/)
+[![CI](https://github.com/medienreaktor/Medienreaktor.Sentry/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/medienreaktor/Medienreaktor.Sentry/actions/workflows/ci.yml)
+[![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 Non-blocking asynchronous Sentry transport for Neos Flow applications.
 
 ## Overview
