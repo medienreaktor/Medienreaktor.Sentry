@@ -1,0 +1,37 @@
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+## [1.1.1] - 2026-11-18
+
+### Fixed
+
+- `./flow sentry:test` works on Flow 9.2 with PHP 8.4. Flow hands out singletons as lazy
+  proxies there, and PunktDe.Sentry.Flow's `SentryClient::getSentryClient()` reads no
+  property, so on an untouched proxy it returned no client and the command reported a
+  broken configuration. Error reporting itself was not affected.
+
+## [1.1.0] - 2026-02-04
+
+### Changed
+
+- The package depends on `punktde/sentry-neos` (`^4.4`) instead of
+  `punktde/sentry-flow`, so Neos installations get its Neos integration with it.
+
+## [1.0] - 2026-01-06
+
+### Added
+
+- `GuzzleAsyncTransport`: sends events to Sentry with Guzzle in a fire-and-forget manner,
+  so reporting an error does not wait for the Sentry server. Configured as
+  PunktDe.Sentry.Flow's transport, with the environment set to the Flow context.
+
+[Unreleased]: https://github.com/medienreaktor/Medienreaktor.Sentry/compare/1.1.1...HEAD
+[1.1.1]: https://github.com/medienreaktor/Medienreaktor.Sentry/compare/1.1.0...1.1.1
+[1.1.0]: https://github.com/medienreaktor/Medienreaktor.Sentry/compare/1.0...1.1.0
+[1.0]: https://github.com/medienreaktor/Medienreaktor.Sentry/releases/tag/1.0
