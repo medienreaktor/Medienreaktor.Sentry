@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- The transport applies the rate limits the Sentry server sends. It handed Guzzle's
+  response to the SDK's rate limiter, which takes the SDK's own response type; the
+  resulting type error was swallowed by the fire-and-forget request, so the limits were
+  never recorded and events kept being sent while the server refused them.
+
 ## [1.1.1] - 2026-11-18
 
 ### Fixed

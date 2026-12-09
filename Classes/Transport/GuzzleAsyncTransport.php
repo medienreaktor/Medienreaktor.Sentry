@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace Medienreaktor\Sentry\Transport;
 
 use GuzzleHttp\Client;
+use Psr\Http\Message\ResponseInterface;
 use Psr\Log\NullLogger;
 use Sentry\Dsn;
 use Sentry\Event;
+use Sentry\HttpClient\Response as SentryResponse;
 use Sentry\Options;
 use Sentry\SentrySdk;
 use Sentry\Serializer\PayloadSerializer;
@@ -27,38 +29,33 @@ class GuzzleAsyncTransport implements TransportInterface
 {
     private ?Options $options = null;
     private ?PayloadSerializerInterface $payloadSerializer = null;
-    private ?NullLogger $logger = null;
-    private ?RateLimiter $rateLimiter = null;
+    private NullLogger $logger;
+    private RateLimiter $rateLimiter;
 
     public function __construct()
     {
+        $this->logger = new NullLogger();
+        $this->rateLimiter = new RateLimiter($this->logger);
     }
 
     /**
      * Lazily initializes the transport by retrieving options from the Sentry SDK.
      *
+     * @return array{Options, PayloadSerializerInterface}
      * @throws \RuntimeException If Sentry options cannot be retrieved
      */
-    private function ensureInitialized(): void
+    private function ensureInitialized(): array
     {
-        if ($this->options !== null) {
-            return;
+        if ($this->options === null || $this->payloadSerializer === null) {
+            $options = SentrySdk::getCurrentHub()->getClient()?->getOptions();
+            if ($options === null) {
+                throw new \RuntimeException('Could not get Sentry options');
+            }
+            $this->options = $options;
+            $this->payloadSerializer = new PayloadSerializer($options);
         }
 
-        $hub = SentrySdk::getCurrentHub();
-        $client = $hub->getClient();
-
-        if ($client !== null) {
-            $this->options = $client->getOptions();
-        }
-
-        if ($this->options === null) {
-            throw new \RuntimeException('Could not get Sentry options');
-        }
-
-        $this->payloadSerializer = new PayloadSerializer($this->options);
-        $this->logger = new NullLogger();
-        $this->rateLimiter = new RateLimiter($this->logger);
+        return [$this->options, $this->payloadSerializer];
     }
 
     /**
@@ -69,7 +66,7 @@ class GuzzleAsyncTransport implements TransportInterface
      */
     public function send(Event $event): Result
     {
-        $this->ensureInitialized();
+        [$options, $payloadSerializer] = $this->ensureInitialized();
 
         $eventDescription = sprintf(
             '%s%s [%s]',
@@ -78,7 +75,7 @@ class GuzzleAsyncTransport implements TransportInterface
             (string) $event->getId()
         );
 
-        $dsn = $this->options->getDsn();
+        $dsn = $options->getDsn();
         if ($dsn === null) {
             $this->logger->info(sprintf('Skipping %s, because no DSN is set.', $eventDescription), ['event' => $event]);
             return new Result(ResultStatus::skipped(), $event);
@@ -111,7 +108,7 @@ class GuzzleAsyncTransport implements TransportInterface
             }
         }
 
-        $this->sendAsync($dsn, $this->payloadSerializer->serialize($event), $eventDescription, $targetDescription);
+        $this->sendAsync($dsn, $payloadSerializer->serialize($event), $eventDescription, $targetDescription);
 
         return new Result(ResultStatus::success(), $event);
     }
@@ -150,10 +147,11 @@ class GuzzleAsyncTransport implements TransportInterface
             ]);
 
             $promise->then(
-                function ($response) use ($eventDescription, $targetDescription) {
+                function (ResponseInterface $response) use ($eventDescription, $targetDescription) {
                     $resultStatus = ResultStatus::createFromHttpStatusCode($response->getStatusCode());
                     $this->logger->info(
-                        sprintf('Sent %s to %s (async). Result: "%s" (status: %s).',
+                        sprintf(
+                            'Sent %s to %s (async). Result: "%s" (status: %s).',
                             $eventDescription,
                             $targetDescription,
                             strtolower((string) $resultStatus),
@@ -161,13 +159,17 @@ class GuzzleAsyncTransport implements TransportInterface
                         )
                     );
 
-                    if (method_exists($response, 'getHeaders')) {
-                        $this->rateLimiter->handleResponse($response);
-                    }
+                    // The rate limiter reads the SDK's own response type, not a PSR-7 one; passing
+                    // Guzzle's response failed with a TypeError the promise swallowed, so the
+                    // server's rate limits were never applied.
+                    $this->rateLimiter->handleResponse(
+                        new SentryResponse($response->getStatusCode(), $response->getHeaders(), '')
+                    );
                 },
                 function ($exception) use ($eventDescription, $targetDescription) {
                     $this->logger->error(
-                        sprintf('Failed to send %s to %s (async). Reason: "%s".',
+                        sprintf(
+                            'Failed to send %s to %s (async). Reason: "%s".',
                             $eventDescription,
                             $targetDescription,
                             $exception->getMessage()
@@ -182,10 +184,10 @@ class GuzzleAsyncTransport implements TransportInterface
             } catch (\Throwable $e) {
                 // Ignore errors in fire-and-forget mode
             }
-
         } catch (\Throwable $exception) {
             $this->logger->error(
-                sprintf('Failed to initiate async send for %s to %s. Reason: "%s".',
+                sprintf(
+                    'Failed to initiate async send for %s to %s. Reason: "%s".',
                     $eventDescription,
                     $targetDescription,
                     $exception->getMessage()
