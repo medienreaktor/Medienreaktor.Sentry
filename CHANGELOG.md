@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-09
+
 Set `SENTRY_ENVIRONMENT` on each installation to have its events reported under its own
 name; staging and production usually share the Flow context `Production`. Installations
 without it report what they did before.
@@ -60,7 +62,8 @@ without it report what they did before.
   so reporting an error does not wait for the Sentry server. Configured as
   PunktDe.Sentry.Flow's transport, with the environment set to the Flow context.
 
-[Unreleased]: https://github.com/medienreaktor/Medienreaktor.Sentry/compare/1.1.1...HEAD
+[Unreleased]: https://github.com/medienreaktor/Medienreaktor.Sentry/compare/1.2.0...HEAD
+[1.2.0]: https://github.com/medienreaktor/Medienreaktor.Sentry/compare/1.1.1...1.2.0
 [1.1.1]: https://github.com/medienreaktor/Medienreaktor.Sentry/compare/1.1.0...1.1.1
 [1.1.0]: https://github.com/medienreaktor/Medienreaktor.Sentry/compare/1.0...1.1.0
 [1.0]: https://github.com/medienreaktor/Medienreaktor.Sentry/releases/tag/1.0
