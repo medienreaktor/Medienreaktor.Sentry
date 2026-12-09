@@ -1,5 +1,7 @@
 PunktDe:
   Sentry:
     Flow:
-      environment: '%env:FLOW_CONTEXT%'
+      # SENTRY_ENVIRONMENT names the installation (Staging, Production); when it is not set,
+      # Medienreaktor\Sentry\Aspect\SentryEnvironmentAspect reports the Flow context instead.
+      environment: '%env:SENTRY_ENVIRONMENT%'
       transportClass: '\Medienreaktor\Sentry\Transport\GuzzleAsyncTransport'

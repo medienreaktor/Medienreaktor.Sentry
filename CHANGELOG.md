@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+Set `SENTRY_ENVIRONMENT` on each installation to have its events reported under its own
+name; staging and production usually share the Flow context `Production`. Installations
+without it report what they did before.
+
+### Added
+
+- Events are reported under the environment `SENTRY_ENVIRONMENT` names (`Staging`,
+  `Production`) and fall back to the Flow context when it is not set. The package set
+  the environment to the Flow context unconditionally, which overrode
+  PunktDe.Sentry.Flow's own `SENTRY_ENVIRONMENT` setting, so installations that share a
+  context could not be told apart in Sentry.
+
 ### Changed
 
 - The package declares PHP `^8.3`, the oldest PHP of the distributions it serves.

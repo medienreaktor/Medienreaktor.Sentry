@@ -28,9 +28,14 @@ composer require medienreaktor/sentry
 
 ## Configuration
 
-Just configure the environment variables for the package.
-The SENTRY_DSN is needed.
-That's it! All other PunktDe.Sentry.Flow settings work as usual.
+Just configure the environment variables for the package:
+
+- `SENTRY_DSN` (required): where events are sent.
+- `SENTRY_ENVIRONMENT` (recommended): the environment events are reported under, e.g.
+  `Staging` or `Production`. Without it they are reported under the Flow context, which
+  staging and production installations usually share (`Production`).
+
+All other PunktDe.Sentry.Flow settings work as usual.
 
 ## How it works
 
